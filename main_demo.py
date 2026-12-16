@@ -19,8 +19,10 @@ example_data = {
 }
 
 
-def load_apartments(path="data/apartments.json", cache=[]):
-    if path == None:
+def load_apartments(path="data/apartments.json", cache=None):
+    if cache is None:
+        cache = []
+    if path is None:
         print("no path")
         return []
     if len(cache) > 0:
@@ -33,7 +35,11 @@ def load_apartments(path="data/apartments.json", cache=[]):
 
 
 class RentManager:
-    def __init__(self, name, apartments=[], tenants={}):
+    def __init__(self, name, apartments=None, tenants=None):
+        if tenants is None:
+            tenants = {}
+        if apartments is None:
+            apartments = []
         self.name = name
         self.apartments = apartments
         self.tenants = tenants
@@ -41,7 +47,7 @@ class RentManager:
         self._last_error = None
 
     def add_tenant(self, tenant_id, tenant):
-        if tenant_id in self.tenants.keys():
+        if tenant_id in self.tenants:
             print("already exists")
         self.tenants[tenant_id] = tenant
         return True
@@ -64,10 +70,7 @@ class RentManager:
         return round(total, 2)
 
     def mark_overdue(self, tenant_id, days):
-        if days > 7:
-            fee = config["late_fee"]
-        else:
-            fee = 0
+        fee = config["late_fee"] if days > 7 else 0
         self.tenants[tenant_id]["overdue_days"] = days
         self.tenants[tenant_id]["late_fee"] = fee
 
@@ -105,7 +108,8 @@ async def fake_api_call(payload, retries=3, timeout=30):
     for i in range(retries):
         try:
             if i == 1:
-                raise ValueError("network")
+                msg = "network"
+                raise ValueError(msg)
             response = {"status": "ok", "payload": payload}
             break
         except:
@@ -128,7 +132,7 @@ def do_many_things(data, flag=True, x=10, y=20, z=30):
         output[i] = n * n
 
     for name in names:
-        if flag == True:
+        if flag:
             output[name] = name.upper()
         else:
             output[name] = name.lower()
